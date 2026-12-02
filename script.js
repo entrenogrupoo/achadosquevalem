@@ -17,7 +17,18 @@ document.querySelectorAll('[data-group]').forEach(a=>{
   }
  });
 });
-const policies={terms:['Termos de uso','O OLHAI compartilha ofertas e links de lojas terceirizadas. Preços, descontos, frete, estoque e cupons podem mudar. Confira os valores e condições no aplicativo da loja antes de comprar. A participação no grupo é gratuita e alguns links podem gerar comissão de afiliado.'],privacy:['Privacidade','Esta página não solicita cadastro. O Meta Pixel é usado para medir visualizações e cliques no botão do WhatsApp. Um clique não confirma entrada no grupo. Ao abrir o WhatsApp, aplicam-se também as políticas desse serviço.']};
+const policies={terms:['Termos de uso','O Achados Que Valem compartilha ofertas e links de lojas terceirizadas. Preços, descontos, frete, estoque e cupons podem mudar. Confira os valores e condições no aplicativo da loja antes de comprar. A participação no grupo é gratuita e alguns links podem gerar comissão de afiliado.'],privacy:['Privacidade','Esta página não solicita cadastro. O Meta Pixel é usado para medir visualizações e cliques no botão do WhatsApp. Um clique não confirma entrada no grupo. Ao abrir o WhatsApp, aplicam-se também as políticas desse serviço.']};
 const policyDialog=document.getElementById('policy-dialog');
 document.querySelectorAll('[data-policy]').forEach(b=>b.addEventListener('click',()=>{const [title,body]=policies[b.dataset.policy];document.getElementById('policy-title').textContent=title;document.getElementById('policy-text').textContent=body;policyDialog.showModal()}));
 document.getElementById('close-policy').addEventListener('click',()=>policyDialog.close());
+const viewport=document.querySelector('.offer-viewport');
+const track=document.querySelector('.offer-track');
+const slides=[...track.children];
+const count=document.getElementById('offer-count');
+const pause=document.getElementById('pause-offer');
+let index=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches, timer;
+function go(i){index=(i+slides.length)%slides.length;viewport.scrollTo({left:slides[index].offsetLeft-track.offsetLeft,behavior:paused?'auto':'smooth'});count.textContent=`${index+1} / ${slides.length}`;}
+function restart(){clearInterval(timer);if(!paused)timer=setInterval(()=>go(index+1),4200);}
+function syncPause(){pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Reproduzir carrossel':'Pausar carrossel');restart();}
+document.getElementById('prev-offer').onclick=()=>{go(index-1);restart()};document.getElementById('next-offer').onclick=()=>{go(index+1);restart()};pause.onclick=()=>{paused=!paused;syncPause()};
+viewport.addEventListener('touchstart',()=>clearInterval(timer),{passive:true});viewport.addEventListener('touchend',restart,{passive:true});let settle;viewport.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{index=slides.reduce((best,s,i)=>Math.abs(s.offsetLeft-track.offsetLeft-viewport.scrollLeft)<Math.abs(slides[best].offsetLeft-track.offsetLeft-viewport.scrollLeft)?i:best,0);count.textContent=`${index+1} / ${slides.length}`},150)},{passive:true});syncPause();
