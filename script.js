@@ -33,7 +33,7 @@ const wrap=n=>((n%cycle)+cycle)%cycle;
 function paint(){if(!cycle)return;x=wrap(x);track.style.transform=`translate3d(${-x}px,0,0)`;const step=cycle/slides.length;count.textContent=`${Math.floor(x/step)%slides.length+1} / ${slides.length}`;}
 function measure(){const old=cycle;cycle=track.children[slides.length].offsetLeft-track.children[0].offsetLeft;if(old&&cycle)x=x/old*cycle;paint();}
 new ResizeObserver(measure).observe(viewport);measure();
-function frame(t){const dt=last?Math.min(t-last,50):0;last=t;if(!paused&&!dragging&&t>=resumeAt){x+=dt*0.055;paint();}requestAnimationFrame(frame);}
+function frame(t){const dt=last?Math.min(t-last,50):0;last=t;if(!paused&&!dragging&&t>=resumeAt){x+=dt*0.0275;paint();}requestAnimationFrame(frame);}
 function syncPause(){pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Reproduzir carrossel':'Pausar carrossel');}
 function move(dir){if(!cycle)return;x+=dir*cycle/slides.length;paint();resumeAt=performance.now()+1800;}
 document.getElementById('prev-offer').onclick=()=>move(-1);document.getElementById('next-offer').onclick=()=>move(1);pause.onclick=()=>{paused=!paused;syncPause();};
