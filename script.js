@@ -21,25 +21,6 @@ const policies={terms:['Termos de uso','O Achados Que Valem compartilha ofertas 
 const policyDialog=document.getElementById('policy-dialog');
 document.querySelectorAll('[data-policy]').forEach(b=>b.addEventListener('click',()=>{const [title,body]=policies[b.dataset.policy];document.getElementById('policy-title').textContent=title;document.getElementById('policy-text').textContent=body;policyDialog.showModal()}));
 document.getElementById('close-policy').addEventListener('click',()=>policyDialog.close());
-const viewport=document.querySelector('.offer-viewport');
-const track=document.querySelector('.offer-track');
-const slides=[...track.children];
-const count=document.getElementById('offer-count');
-const pause=document.getElementById('pause-offer');
-for(let k=0;k<2;k++) for(const slide of slides){const clone=slide.cloneNode(true);clone.setAttribute('aria-hidden','true');track.append(clone);}
-let x=0, cycle=0, last=0, dragging=false, pointer=null, startX=0, startOffset=0, resumeAt=0;
-let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wrap=n=>((n%cycle)+cycle)%cycle;
-function paint(){if(!cycle)return;x=wrap(x);track.style.transform=`translate3d(${-x}px,0,0)`;const step=cycle/slides.length;count.textContent=`${Math.floor(x/step)%slides.length+1} / ${slides.length}`;}
-function measure(){const old=cycle;cycle=track.children[slides.length].offsetLeft-track.children[0].offsetLeft;if(old&&cycle)x=x/old*cycle;paint();}
-new ResizeObserver(measure).observe(viewport);measure();
-function frame(t){const dt=last?Math.min(t-last,50):0;last=t;if(!paused&&!dragging&&t>=resumeAt){x+=dt*0.0275;paint();}requestAnimationFrame(frame);}
-function syncPause(){pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Reproduzir carrossel':'Pausar carrossel');}
-function move(dir){if(!cycle)return;x+=dir*cycle/slides.length;paint();resumeAt=performance.now()+1800;}
-document.getElementById('prev-offer').onclick=()=>move(-1);document.getElementById('next-offer').onclick=()=>move(1);pause.onclick=()=>{paused=!paused;syncPause();};
-viewport.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;dragging=true;pointer=e.pointerId;startX=e.clientX;startOffset=x;viewport.setPointerCapture(pointer);viewport.classList.add('dragging');});
-viewport.addEventListener('pointermove',e=>{if(dragging&&e.pointerId===pointer){x=startOffset+startX-e.clientX;paint();}});
-function end(e){if(e.pointerId!==pointer)return;dragging=false;pointer=null;viewport.classList.remove('dragging');resumeAt=performance.now()+1200;}
-for(const event of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(event,end);
-viewport.addEventListener('dragstart',e=>e.preventDefault());viewport.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}});
-syncPause();requestAnimationFrame(frame);
+
+const pct=95+Math.floor(Math.random()*3);document.getElementById('capacity-percent').textContent=pct+'%';document.getElementById('capacity-left').textContent=100-pct;document.getElementById('capacity-fill').style.width=pct+'%';document.querySelector('.capacity-track').setAttribute('aria-valuenow',pct);
+const names=['Letícia','Ana','Maria','Juliana','Andressa','Mariana','Patrícia','Clarice','Josefa','Mirian','Madalena','Ulli'];const toast=document.getElementById('toast');let i=0,stop=false;function notify(){if(stop||i>=names.length)return;document.getElementById('person').textContent=names[i++];toast.hidden=false;setTimeout(()=>{toast.hidden=true;setTimeout(notify,10000)},4500)}document.getElementById('dismiss').onclick=()=>{stop=true;toast.hidden=true};if(new Date() < new Date('2026-12-07T00:00:00-03:00'))setTimeout(notify,6500);
